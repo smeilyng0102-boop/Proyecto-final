@@ -1,0 +1,488 @@
+====================================
+EXAMEN FINAL - FUNDAMENTOS DE ENRUTAMIENTO
+ITLA - Centro de Excelencia de Redes y Seguridad
+Matrícula: 20241410
+====================================
+
+====================================
+R2
+====================================
+en
+conf t
+hostname R2
+interface gig0/1
+ip address 192.168.100.2 255.255.255.252
+no shutdown
+interface serial0/0/0
+ip address 192.168.100.10 255.255.255.252
+clock rate 64000
+no shutdown
+interface serial0/0/1
+ip address 192.168.100.6 255.255.255.252
+clock rate 64000
+no shutdown
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp excluded-address 192.168.50.1 192.168.50.10
+ip dhcp excluded-address 192.168.99.1 192.168.99.10
+ip dhcp pool vlan300
+network 192.168.30.0 255.255.255.0
+default-router 192.168.30.1
+dns-server 192.168.32.5
+exit
+ip dhcp pool vlan500
+network 192.168.50.0 255.255.255.0
+default-router 192.168.50.1
+dns-server 192.168.32.5
+exit
+ip dhcp pool vlan999
+network 192.168.99.0 255.255.255.0
+default-router 192.168.99.1
+dns-server 192.168.32.5
+exit
+ip route 192.168.30.0 255.255.255.0 192.168.100.1
+ip route 192.168.30.0 255.255.255.0 192.168.100.9
+ip route 192.168.50.0 255.255.255.0 192.168.100.1
+ip route 192.168.50.0 255.255.255.0 192.168.100.9
+ip route 192.168.99.0 255.255.255.0 192.168.100.1
+ip route 192.168.99.0 255.255.255.0 192.168.100.9
+ip route 192.168.32.0 255.255.255.0 192.168.100.5
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+R1
+====================================
+en
+conf t
+hostname R1
+interface gig0/1
+ip address 192.168.100.1 255.255.255.252
+no shutdown
+interface gig0/0
+no ip address
+no shutdown
+interface gig0/0.300
+encapsulation dot1q 300
+ip address 192.168.30.2 255.255.255.0
+ip helper-address 192.168.100.10
+standby 1 ip 192.168.30.1
+standby 1 priority 90
+standby 1 preempt
+no shutdown
+interface gig0/0.500
+encapsulation dot1q 500
+ip address 192.168.50.2 255.255.255.0
+ip helper-address 192.168.100.10
+standby 2 ip 192.168.50.1
+standby 2 priority 90
+standby 2 preempt
+no shutdown
+interface gig0/0.999
+encapsulation dot1q 999 native
+ip address 192.168.99.2 255.255.255.0
+ip helper-address 192.168.100.10
+standby 3 ip 192.168.99.1
+standby 3 priority 90
+standby 3 preempt
+no shutdown
+ip route 0.0.0.0 0.0.0.0 192.168.100.2
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+R4
+====================================
+en
+conf t
+hostname R4
+interface serial0/0/0
+ip address 192.168.100.9 255.255.255.252
+no shutdown
+interface gig0/1
+no ip address
+no shutdown
+interface gig0/1.300
+encapsulation dot1q 300
+ip address 192.168.30.3 255.255.255.0
+ip helper-address 192.168.100.10
+standby 1 ip 192.168.30.1
+standby 1 priority 110
+standby 1 preempt
+no shutdown
+interface gig0/1.500
+encapsulation dot1q 500
+ip address 192.168.50.3 255.255.255.0
+ip helper-address 192.168.100.10
+standby 2 ip 192.168.50.1
+standby 2 priority 110
+standby 2 preempt
+no shutdown
+interface gig0/1.999
+encapsulation dot1q 999 native
+ip address 192.168.99.3 255.255.255.0
+ip helper-address 192.168.100.10
+standby 3 ip 192.168.99.1
+standby 3 priority 110
+standby 3 preempt
+no shutdown
+ip route 0.0.0.0 0.0.0.0 192.168.100.10
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+R3
+====================================
+en
+conf t
+hostname R3
+interface serial0/0/0
+ip address 192.168.100.5 255.255.255.252
+no shutdown
+interface gig0/0
+ip address 192.168.32.1 255.255.255.0
+no shutdown
+ip route 0.0.0.0 0.0.0.0 192.168.100.6
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+SW1
+====================================
+en
+conf t
+hostname SW1
+vlan 300
+name Estudiantes
+exit
+vlan 500
+name Academicos
+exit
+vlan 999
+name Administrativa-Nativa
+exit
+interface range FastEthernet0/23-24
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+channel-group 1 mode active
+no shutdown
+interface Port-channel1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+no shutdown
+interface FastEthernet0/9
+switchport mode access
+switchport access vlan 500
+spanning-tree portfast
+no shutdown
+interface FastEthernet0/2
+switchport mode access
+switchport access vlan 300
+spanning-tree portfast
+no shutdown
+interface FastEthernet0/6
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+no shutdown
+interface Gig0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+no shutdown
+interface Gig0/2
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+no shutdown
+interface vlan 999
+ip address 192.168.99.10 255.255.255.0
+no shutdown
+ip default-gateway 192.168.99.1
+spanning-tree vlan 300 root primary
+spanning-tree vlan 500 root primary
+spanning-tree vlan 999 root primary
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+SW2
+====================================
+en
+conf t
+hostname SW2
+vlan 300
+name Estudiantes
+exit
+vlan 500
+name Academicos
+exit
+vlan 999
+name Administrativa-Nativa
+exit
+interface range FastEthernet0/23-24
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+channel-group 1 mode active
+no shutdown
+interface Port-channel1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+no shutdown
+interface FastEthernet0/5
+switchport mode access
+switchport access vlan 300
+spanning-tree portfast
+no shutdown
+interface FastEthernet0/9
+switchport mode access
+switchport access vlan 500
+spanning-tree portfast
+no shutdown
+interface FastEthernet0/6
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Gig0/2
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+no shutdown
+interface vlan 999
+ip address 192.168.99.11 255.255.255.0
+no shutdown
+ip default-gateway 192.168.99.1
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+SW3
+====================================
+en
+conf t
+hostname SW3
+vlan 999
+name Administrativa-Nativa
+exit
+interface vlan 999
+ip address 192.168.32.2 255.255.255.0
+no shutdown
+ip default-gateway 192.168.32.1
+interface Gig0/1
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/1
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/2
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/3
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/4
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Gig0/2
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+ip domain-name campus.local
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+username 20241410 privilege 1 secret Fe2024
+username opelegrino privilege 15 secret Fe2024
+line vty 0 4
+transport input ssh
+login local
+exit
+service password-encryption
+enable secret Fe2024
+line console 0
+password Fe2024
+login
+exit
+end
+wr
+
+====================================
+SERVIDOR (DNS-WEB-DHCP) - GRAFICO
+====================================
+Desktop > IP Configuration:
+- IP: 192.168.32.5
+- Mask: 255.255.255.0
+- Gateway: 192.168.32.1
+- DNS: 192.168.32.5
+
+Services > DNS > ON
+
+Services > AAA:
+- AAA: ON
+- Client Name: wlc
+- Client IP: 192.168.32.4
+- Secret: Cisco123
+- Puerto Radius: 1812
+- Click Add
+- Usuario: admin  Password: Cisco123 > Add
+
+====================================
+PC MELLA-ADMIN - GRAFICO
+====================================
+Desktop > IP Configuration:
+- IP: 192.168.32.3
+- Mask: 255.255.255.0
+- Gateway: 192.168.32.1
+- DNS: 192.168.32.5
+
+====================================
+WLC - GRAFICO
+====================================
+Config > Management:
+- IP: 192.168.32.4
+- Mask: 255.255.255.0
+- Gateway: 192.168.32.1
+
+Desde Mella-Admin > Desktop > Web Browser:
+- URL: http://192.168.32.4
+- Usuario: admin
+- Password: Cisco123
+
+Crear WLANs:
+- Duarte: SSID=Duarte, WPA2, PSK=Cisco123, Status=Enabled
+- Mella: SSID=Mella, WPA2, PSK=Cisco123, Status=Enabled
+- Sanchez: SSID=Sanchez, WPA2, PSK=Cisco123, Status=Enabled
+
+AP Groups:
+- Grupo Duarte-Sanchez > AP-BIBLIOTECA > WLANs: Duarte y Sanchez
+- Grupo Duarte-Mella > AP-LOBBY > WLANs: Duarte y Mella
+
+====================================
+APs - GRAFICO
+====================================
+AP-BIBLIOTECA:
+- Config > WLC IP: 192.168.32.4
+- Activar DHCP
+
+AP-LOBBY:
+- Config > WLC IP: 192.168.32.4
+- Activar DHCP
+
+====================================
+LAPTOPS INALAMBRICAS - GRAFICO
+====================================
+Laptop Duarte-w:
+- IP Configuration > DHCP
+- PC Wireless > SSID: Duarte, Password: Cisco123, WPA2
+
+Laptop Mella-w:
+- IP Configuration > DHCP
+- PC Wireless > SSID: Mella, Password: Cisco123, WPA2
+
+Laptop Sanchez-w:
+- IP Configuration > DHCP
+- PC Wireless > SSID: Sanchez, Password: Cisco123, WPA2
